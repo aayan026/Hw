@@ -1,0 +1,45 @@
+IEnumerable - In-memory obyektler ucun LINQ
+rama getirilmis data uzerinde isleyir
+
+var list = db.Users.ToList();  //rama getirir
+var result = list.Where(u => u.Age > 18);  //filtrasiya ramda olur
+
+IQueryable - EF/Sql ucun LINQ
+filtrasiyani SQL de edir , sonra lazim olan neticeni RAM-a getirir
+
+var result = db.Users.Where(u => u.Age > 18);
+---------------------------------------------------------------------
+EFde stored procedure nece cagirmaq olar?
+2 yolu var
+1.FromSqlRaw (netice qaytaranda)
+2.Parametrli SP
+2.ExecuteSqlRaw 
+
+FromSQLRaw - eger SP data qaytarirsa (meselen SELECT neticesi ) bele cagiririq;
+
+var products = context.Products
+        .FromSqlRaw("EXEC GetProducts")
+        .ToList();
+
+    foreach (var p in products)
+    {
+        Console.WriteLine($"{p.Id} - {p.Name}");
+    }
+
+Parametrli SP
+paramert veririkse FromSqlRaw istifade edeciy yene
+
+var categoryId = 2;
+var products = context.Products
+    .FromSqlRaw("EXEC GetProductsByCategory @CategoryId = {0}", categoryId)
+    .ToList();
+
+ExecuteSqlRaw - SP sadece emeliyyat aparirsa netice qaytarmirsa istifade edirik
+
+var productId = 1;
+var newStock = 50;
+
+context.Database.ExecuteSqlRaw("EXEC UpdateStock @ProductId = {0}, @NewStock = {1}", 
+                                productId, newStock);
+
+
